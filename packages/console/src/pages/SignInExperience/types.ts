@@ -115,10 +115,15 @@ export type SignInExperienceForm = Omit<
   customCss?: string; // Code editor components can not properly handle null value, manually transform null to undefined instead.
   signUp: SignUpForm;
   /**
-   * `useFieldArray` requires an array, so null from the API is normalized to an empty array when
-   * the form is initialized (see `sieFormDataParser.fromSignInExperience`).
+   * `useFieldArray` requires an array, so the form always stores this as an array.
    */
   signUpProfileFields: SignUpProfileFields;
+  /**
+   * Legacy tenants may still store `null`, which means "use the default catalog behavior".
+   * Keep tracking whether the original value was already explicitly configured so saving unrelated
+   * settings does not silently change `null` into `[]`.
+   */
+  hasConfiguredSignUpProfileFields: boolean;
   createAccountEnabled: boolean;
 };
 

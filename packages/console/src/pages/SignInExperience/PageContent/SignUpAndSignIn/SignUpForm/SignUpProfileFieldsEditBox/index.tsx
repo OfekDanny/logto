@@ -22,7 +22,7 @@ import styles from './index.module.scss';
 
 function SignUpProfileFieldsEditBox() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { control } = useFormContext<SignInExperienceForm>();
+  const { control, setValue } = useFormContext<SignInExperienceForm>();
   const getI18nLabel = useI18nFieldLabel();
 
   const { data: catalog } = useSWR<CustomProfileField[], RequestError>('api/custom-profile-fields');
@@ -33,6 +33,10 @@ function SignUpProfileFieldsEditBox() {
     control,
     name: 'signUpProfileFields',
   });
+
+  const markSignUpProfileFieldsAsConfigured = () => {
+    setValue('hasConfiguredSignUpProfileFields', true, { shouldDirty: true });
+  };
 
   const availableFields = useMemo(() => {
     if (!catalog) {
@@ -75,7 +79,10 @@ function SignUpProfileFieldsEditBox() {
               key={id}
               id={id}
               sortIndex={index}
-              moveItem={swap}
+              moveItem={(from, to) => {
+                markSignUpProfileFieldsAsConfigured();
+                swap(from, to);
+              }}
               className={styles.draggleItemContainer}
             >
               <Controller
@@ -85,6 +92,7 @@ function SignUpProfileFieldsEditBox() {
                   <SignUpProfileFieldItem
                     label={fieldLabelByName.get(value.name) ?? value.name}
                     onDelete={() => {
+                      markSignUpProfileFieldsAsConfigured();
                       remove(index);
                     }}
                   />
@@ -104,6 +112,7 @@ function SignUpProfileFieldsEditBox() {
             <DropdownItem
               key={name}
               onClick={() => {
+                markSignUpProfileFieldsAsConfigured();
                 append({ name });
               }}
             >
